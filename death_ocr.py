@@ -7,9 +7,10 @@ def detect(clip, client_id):
     # Only explicitly authorised broadcasters; token must belong to broadcaster/editor.
     allowed = set(os.getenv("OCR_BROADCASTER_IDS", "").split(","))
     token = os.getenv("TWITCH_CLIP_USER_TOKEN", "").strip()
-    if not token or clip["broadcaster_id"] not in allowed:
+    editor = os.getenv("TWITCH_EDITOR_ID", "").strip()
+    if not token or not editor or clip["broadcaster_id"] not in allowed:
         return None
-    query = urllib.parse.urlencode({"broadcaster_id":clip["broadcaster_id"], "clip_id":clip["id"]})
+    query = urllib.parse.urlencode({"editor_id":editor, "broadcaster_id":clip["broadcaster_id"], "clip_id":clip["id"]})
     req = urllib.request.Request("https://api.twitch.tv/helix/clips/downloads?"+query,
         headers={"Client-ID":client_id,"Authorization":"Bearer "+token})
     try:
